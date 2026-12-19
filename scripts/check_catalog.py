@@ -18,6 +18,7 @@ def main():
     in_comment = False
     reading = False
     open_fence = ""
+    pending = None  # (number, title, story text) waiting for its excerpt
 
     for number, line in enumerate((ROOT / "README.md").read_text(encoding="utf-8").splitlines(), 1):
         fence = FENCE.match(line)
@@ -38,6 +39,15 @@ def main():
 
         if line.startswith("## ") or line == "---":
             reading = line == "## 阅读"
+        if pending and line.startswith(">"):
+            _, title_, text = pending
+            pending = None
+            excerpt = line.lstrip(">").strip()
+            if excerpt and excerpt not in text:
+                errors.append(f"README.md:{number}: 《{title_}》的摘录在正文里找不到")
+            continue
+        if line.strip():
+            pending = None
         if not reading or not line.startswith("[《"):
             continue
         match = ENTRY.match(line)
@@ -51,9 +61,10 @@ def main():
             errors.append(f"README.md:{number}: 找不到 {filename}")
             continue
 
-        with stories[filename].open(encoding="utf-8") as story:
-            if story.readline().rstrip() != f"# {title}":
-                errors.append(f"README.md:{number}: 《{title}》与 {filename} 的一级标题不一致")
+        text = stories[filename].read_text(encoding="utf-8")
+        if text.splitlines()[:1] != [f"# {title}"]:
+            errors.append(f"README.md:{number}: 《{title}》与 {filename} 的一级标题不一致")
+        pending = (number, title, text)
 
     for filename in sorted(stories.keys() - entries.keys()):
         errors.append(f"README.md: 目录缺少 {filename}")

@@ -17,7 +17,7 @@ class CatalogTest(unittest.TestCase):
         self.script = self.root / "scripts" / "check_catalog.py"
         self.script.parent.mkdir()
         self.script.write_bytes(Path(__file__).with_name(self.script.name).read_bytes())
-        (self.root / "信.md").write_text("# 信\n", encoding="utf-8")
+        (self.root / "信.md").write_text("# 信\n\n今天收到一封信。\n", encoding="utf-8")
 
     def check(self, body, error=None):
         (self.root / "README.md").write_text("## 阅读\n" + body + "\n", encoding="utf-8")
@@ -48,3 +48,8 @@ class CatalogTest(unittest.TestCase):
         self.check("[《信》](./旧.md)", "找不到 旧.md")
         self.check("[《别名》](./信.md)", "一级标题不一致")
         self.check("## 其他\n" + self.link, "目录缺少 信.md")
+
+    def test_excerpts(self):
+        self.check(self.link + "\n\n> 今天收到一封信。")
+        self.check(self.link + "\n\n> 这句不在正文里。", "摘录在正文里找不到")
+        self.check(self.link + "\n\n" + "[《别名》](./旧.md)\n\n> 这句不在正文里。", "找不到 旧.md")
