@@ -53,3 +53,7 @@ class CatalogTest(unittest.TestCase):
         self.check(self.link + "\n\n> 今天收到一封信。")
         self.check(self.link + "\n\n> 这句不在正文里。", "摘录在正文里找不到")
         self.check(self.link + "\n\n" + "[《别名》](./旧.md)\n\n> 这句不在正文里。", "找不到 旧.md")
+
+    def test_filename_matches_title(self):
+        (self.root / "旧.md").write_text("# 新\n", encoding="utf-8")
+        self.check(self.link + "\n[《新》](./旧.md)", "一级标题应为 # 旧")

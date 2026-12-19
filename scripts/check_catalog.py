@@ -66,6 +66,11 @@ def main():
             errors.append(f"README.md:{number}: 《{title}》与 {filename} 的一级标题不一致")
         pending = (number, title, text)
 
+    for filename, path in sorted(stories.items()):
+        first = path.read_text(encoding="utf-8").splitlines()[:1]
+        if first != [f"# {path.stem}"]:
+            errors.append(f"{filename}: 一级标题应为 # {path.stem}，与文件名一致")
+
     for filename in sorted(stories.keys() - entries.keys()):
         errors.append(f"README.md: 目录缺少 {filename}")
     for filename, count in entries.items():
