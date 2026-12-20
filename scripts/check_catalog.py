@@ -61,13 +61,13 @@ def main():
             errors.append(f"README.md:{number}: 找不到 {filename}")
             continue
 
-        text = stories[filename].read_text(encoding="utf-8")
+        text = stories[filename].read_text(encoding="utf-8-sig")
         if text.splitlines()[:1] != [f"# {title}"]:
             errors.append(f"README.md:{number}: 《{title}》与 {filename} 的一级标题不一致")
         pending = (number, title, text)
 
     for filename, path in sorted(stories.items()):
-        first = path.read_text(encoding="utf-8").splitlines()[:1]
+        first = path.read_text(encoding="utf-8-sig").splitlines()[:1]
         if first != [f"# {path.stem}"]:
             errors.append(f"{filename}: 一级标题应为 # {path.stem}，与文件名一致")
 
