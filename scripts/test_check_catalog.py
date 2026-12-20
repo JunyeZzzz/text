@@ -32,6 +32,16 @@ class CatalogTest(unittest.TestCase):
     def test_visible_link_with_note(self):
         self.check(self.link + " · 微小说")
 
+    def test_story_title_with_and_without_utf8_bom(self):
+        story = self.root / "信.md"
+        for encoding in ("utf-8", "utf-8-sig"):
+            with self.subTest(encoding=encoding):
+                story.write_text("# 信\n", encoding=encoding)
+                self.check(self.link)
+
+        story.write_text("# 旧\n", encoding="utf-8-sig")
+        self.check(self.link, "一级标题不一致")
+
     def test_hidden_links(self):
         for start, end in [("~~~md", "~~~"), ("````md\n```", "````"), ("<!--", "-->")]:
             with self.subTest(start=start):
