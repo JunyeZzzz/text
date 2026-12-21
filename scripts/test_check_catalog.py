@@ -43,6 +43,16 @@ class CatalogTest(unittest.TestCase):
         self.check("~~~\n<!--\n~~~\n" + self.link)
         self.check("<!--\n~~~\n## 示例\n-->\n" + self.link)
 
+    def test_duplicate_reports_visible_line_numbers(self):
+        body = (
+            f"\n{self.link}\n"
+            f"<!--\n{self.link}\n-->\n"
+            f"{self.link}\n\n"
+            f"~~~md\n{self.link}\n~~~\n"
+            f"{self.link}"
+        )
+        self.check(body, "README.md: 信.md 重复收录 3 次（第 3、7、12 行）")
+
     def test_invalid_entries(self):
         self.check(self.link + "\n" + self.link, "重复收录 2 次")
         self.check("[《信》](./旧.md)", "找不到 旧.md")

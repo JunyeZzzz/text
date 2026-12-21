@@ -2,7 +2,7 @@
 
 import re
 import sys
-from collections import Counter
+from collections import defaultdict
 from pathlib import Path
 
 
@@ -13,7 +13,7 @@ ENTRY = re.compile(r"^\[《([^》]+)》\]\(\./([^/()]+\.md)\)")
 
 def main():
     stories = {path.name: path for path in ROOT.glob("*.md") if path.name != "README.md"}
-    entries = Counter()
+    entries = defaultdict(list)
     errors = []
     in_comment = False
     reading = False
@@ -56,7 +56,7 @@ def main():
             continue
 
         title, filename = match.groups()
-        entries[filename] += 1
+        entries[filename].append(number)
         if filename not in stories:
             errors.append(f"README.md:{number}: 找不到 {filename}")
             continue
@@ -73,9 +73,10 @@ def main():
 
     for filename in sorted(stories.keys() - entries.keys()):
         errors.append(f"README.md: 目录缺少 {filename}")
-    for filename, count in entries.items():
-        if count > 1:
-            errors.append(f"README.md: {filename} 重复收录 {count} 次")
+    for filename, lines in entries.items():
+        if len(lines) > 1:
+            numbers = "、".join(map(str, lines))
+            errors.append(f"README.md: {filename} 重复收录 {len(lines)} 次（第 {numbers} 行）")
 
     if errors:
         print("\n".join(errors), file=sys.stderr)
