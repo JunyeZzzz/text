@@ -32,6 +32,17 @@ class CatalogTest(unittest.TestCase):
     def test_visible_link_with_note(self):
         self.check(self.link + " · 微小说")
 
+    def test_indented_links(self):
+        for spaces in range(4):
+            with self.subTest(spaces=spaces):
+                indent = " " * spaces
+                self.check("\n" + indent + self.link)
+                self.check("\n" + indent + "[《信》](旧.md)", "README.md:3: 请使用")
+
+    def test_indented_code_is_not_an_entry(self):
+        self.check("\n    " + self.link, "目录缺少 信.md")
+        self.check("\n    " + self.link + "\n\n" + self.link)
+
     def test_hidden_links(self):
         for start, end in [("~~~md", "~~~"), ("````md\n```", "````"), ("<!--", "-->")]:
             with self.subTest(start=start):

@@ -48,9 +48,10 @@ def main():
             continue
         if line.strip():
             pending = None
-        if not reading or not line.startswith("[《"):
+        entry = re.sub(r"^ {1,3}", "", line)
+        if not reading or not entry.startswith("[《"):
             continue
-        match = ENTRY.match(line)
+        match = ENTRY.match(entry)
         if not match:
             errors.append(f"README.md:{number}: 请使用 [《篇名》](./文件名.md)")
             continue
